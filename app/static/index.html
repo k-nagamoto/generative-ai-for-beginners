@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PV×蓄電池 最適容量シミュレータ（MVP）</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>PV×蓄電池 最適容量シミュレータ（MVP）</h1>
+  </header>
+
+  <main>
+    <section id="wizard">
+      <ol class="steps">
+        <li class="active" data-step="1">Step1 データ</li>
+        <li data-step="2">Step2 設定</li>
+        <li data-step="3">Step3 目的関数</li>
+      </ol>
+
+      <div class="step-panel" id="step1">
+        <div class="row">
+          <div class="card">
+            <h3>発電CSV</h3>
+            <input type="file" id="genFile" accept=".csv" />
+            <button id="genDummy">ダミー生成</button>
+          </div>
+          <div class="card">
+            <h3>需要CSV</h3>
+            <input type="file" id="loadFile" accept=".csv" />
+            <button id="loadDummy">ダミー生成</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>粒度
+            <select id="timescale">
+              <option value="60min">60分</option>
+              <option value="30min">30分</option>
+              <option value="15min">15分</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="next" data-next="2">次へ</button>
+        </div>
+      </div>
+
+      <div class="step-panel hidden" id="step2">
+        <div class="grid">
+          <label>伝送減衰率(%) <input type="number" id="transmission" value="80" min="50" max="100" /></label>
+          <label>充電効率(%) <input type="number" id="chargeEff" value="90" min="50" max="100" /></label>
+          <label>放電効率(%) <input type="number" id="dischargeEff" value="90" min="50" max="100" /></label>
+          <label>DoD(%) <input type="number" id="dod" value="90" min="50" max="100" /></label>
+          <label>PCS/充電上限(kW) <input type="number" id="maxCh" placeholder="(任意)" /></label>
+          <label>PCS/放電上限(kW) <input type="number" id="maxDis" placeholder="(任意)" /></label>
+          <label>CO₂係数(kg-CO₂/kWh) <input type="number" id="co2" placeholder="(任意)" step="0.001" /></label>
+        </div>
+        <div class="row">
+          <h4>時間帯料金</h4>
+          <div id="tariffs"></div>
+          <button id="addTariff">＋ 追加</button>
+          <div class="row">
+            <label>売電可否 <input type="checkbox" id="sellAllowed" checked/></label>
+            <label>売電単価(円/kWh) <input type="number" id="sellPrice" value="10" /></label>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="prev" data-prev="1">戻る</button>
+          <button class="next" data-next="3">次へ</button>
+        </div>
+      </div>
+
+      <div class="step-panel hidden" id="step3">
+        <div class="row">
+          <label>目的関数
+            <select id="objective">
+              <option value="utilization">発電利用率最大化</option>
+              <option value="cost">コスト最小化</option>
+              <option value="payback">回収年数最小化(簡易)</option>
+            </select>
+          </label>
+          <label>探索: 最小(kWh) <input type="number" id="capMin" value="0" /></label>
+          <label>最大(kWh) <input type="number" id="capMax" value="20000" /></label>
+          <label>刻み(kWh) <input type="number" id="capStep" value="50" /></label>
+        </div>
+        <div class="actions">
+          <button class="prev" data-prev="2">戻る</button>
+          <button id="run">実行</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="hidden">
+      <div class="kpi-cards">
+        <div class="kpi"><div class="label">推奨容量</div><div class="value" id="kpiCap">-</div></div>
+        <div class="kpi"><div class="label">自家消費率(前→後)</div><div class="value" id="kpiSelf">-</div></div>
+        <div class="kpi"><div class="label">発電利用率(前→後)</div><div class="value" id="kpiUtil">-</div></div>
+        <div class="kpi"><div class="label">年間コスト(前→後)</div><div class="value" id="kpiCost">-</div></div>
+      </div>
+
+      <div class="charts">
+        <canvas id="chart1"></canvas>
+        <canvas id="chart2"></canvas>
+      </div>
+
+      <div class="actions">
+        <button id="exportJson">結果JSONダウンロード</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

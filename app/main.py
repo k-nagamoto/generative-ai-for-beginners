@@ -4,9 +4,9 @@ from datetime import datetime, time, timedelta
 from typing import List, Optional, Literal, Dict, Any, Tuple
 
 import numpy as np
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="static", static_url_path="/static")
 
 
 # ----------------------------
@@ -335,6 +335,11 @@ def simulate():
         return jsonify(resp)
     except Exception as e:
         return jsonify({"detail": str(e)}), 400
+
+
+@app.get("/")
+def root_index():
+    return send_from_directory(app.static_folder, "index.html")
 
 
 if __name__ == "__main__":
